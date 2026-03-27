@@ -1,0 +1,18 @@
+@page "/auth"
+
+<PageTitle>Auth</PageTitle>
+
+<h1>Auth</h1>
+
+<p>This app treats the user as signed in when the <code>hello-auth</code> cookie exists and its value is <code>hello</code>.</p>
+
+<AuthorizeView>
+    <Authorized>
+        <p>You are signed in as <strong>@context.User.Identity?.Name</strong>.</p>
+        <p><a class="btn btn-secondary" href="/auth/sign-out?returnUrl=%2Fauth">Sign out</a></p>
+    </Authorized>
+    <NotAuthorized>
+        <p>You are signed out.</p>
+        <p><a class="btn btn-primary" href="/auth/sign-in?returnUrl=%2Fauth">Sign in</a></p>
+    </NotAuthorized>
+</AuthorizeView>

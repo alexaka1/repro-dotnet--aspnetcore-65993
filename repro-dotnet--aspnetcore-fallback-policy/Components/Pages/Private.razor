@@ -1,0 +1,14 @@
+@page "/private"
+@attribute [Authorize]
+
+<PageTitle>Private</PageTitle>
+
+<h1>Private</h1>
+
+<p>This page requires the <code>hello-auth=hello</code> cookie.</p>
+
+<AuthorizeView>
+    <Authorized>
+        <p>Welcome, <strong>@context.User.Identity?.Name</strong>.</p>
+    </Authorized>
+</AuthorizeView>
