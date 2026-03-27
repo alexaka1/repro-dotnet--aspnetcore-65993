@@ -16,7 +16,12 @@ builder.Services
     .AddScheme<AuthenticationSchemeOptions, HelloCookieAuthenticationHandler>(
         HelloCookieAuthenticationHandler.SchemeName,
         static _ => { });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorizationBuilder()
+    // standard default policy for when `[Authorize]` is used
+    .AddDefaultPolicy("Default", p => p.RequireAuthenticatedUser())
+    // standard fallback policy for when neither `[Authorize]` nor `[AllowAnonymous]` is used
+    .AddFallbackPolicy("Fallback", p => p.RequireAuthenticatedUser())
+    ;
 
 var app = builder.Build();
 
@@ -38,7 +43,9 @@ app.UseAntiforgery();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapStaticAssets();
+app.MapStaticAssets()
+    // This is needed, because the fallback policy applies to all endpoints
+    .AllowAnonymous();
 app.MapGet(
     "/auth/sign-in",
     (HttpContext httpContext, string? returnUrl) =>
@@ -55,7 +62,7 @@ app.MapGet(
             });
 
         return Results.LocalRedirect(string.IsNullOrWhiteSpace(returnUrl) ? "/auth" : returnUrl);
-    });
+    }).AllowAnonymous();
 app.MapGet(
     "/auth/sign-out",
     (HttpContext httpContext, string? returnUrl) =>
@@ -63,10 +70,14 @@ app.MapGet(
         httpContext.Response.Cookies.Delete(HelloCookieAuthenticationHandler.CookieName);
 
         return Results.LocalRedirect(string.IsNullOrWhiteSpace(returnUrl) ? "/auth" : returnUrl);
-    });
+    }).AllowAnonymous();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode()
     .AddInteractiveWebAssemblyRenderMode()
-    .AddAdditionalAssemblies(typeof(repro_dotnet__aspnetcore_fallback_policy.Client._Imports).Assembly);
+    .AddAdditionalAssemblies(typeof(repro_dotnet__aspnetcore_fallback_policy.Client._Imports).Assembly)
+    // if we don't set this, the fallback policy prevents any Blazor routing
+    /* see https://github.com/dotnet/aspnetcore/issues/52063
+       and https://github.com/dotnet/AspNetCore.Docs/issues/31931 */
+    .AllowAnonymous();
 
 app.Run();
